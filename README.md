@@ -29,6 +29,11 @@ Android 8 or later.
 The app doesn't update itself. When a newer version is out, a bar on its home screen says so and opens
 the release page.
 
+Every release is signed with Eos Frontier's key, certificate SHA-256
+`F5:53:E4:93:93:81:8A:87:DD:56:5A:28:FB:55:B6:DA:B8:4E:CB:F9:FA:17:B3:29:F0:0C:B7:F5:C0:6A:23:75`.
+Android only installs an update signed with the same key. Each release's notes show the fingerprint
+too; to check a downloaded APK yourself: `apksigner verify --print-certs beacon-x.y.z.apk`.
+
 ## What it connects to
 
 - The Beacon address in Setup (Eos Frontier's live Beacon by default): its live connection, the list
