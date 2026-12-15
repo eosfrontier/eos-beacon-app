@@ -42,6 +42,14 @@ request that changes the build it only checks that the graph can be made, withou
 Dependabot's own pull requests can run it too. Weekly version updates don't need any of this:
 Dependabot reads the catalog itself.
 
+Only the runtime classpaths count (`dependency-graph-include-configurations: '.*RuntimeClasspath'`):
+what goes into the APK, plus the unit tests'. The first full submission (2026-12-15, 272 libraries)
+raised 8 alerts, all in the Android Gradle plugin's own classpath (`gradlew buildEnvironment`):
+Guava, Bouncy Castle (`bcprov`, `bcpkix`), jose4j, jdom2, commons-lang3 and httpclient. None of them
+are in the release, debug or unit-test classpaths, so none reach a phone. Dependabot's security
+updates for them all failed: only a newer Android Gradle plugin changes them, and the weekly updates
+already offer that. Limiting the graph closes those alerts and keeps every new one about the app.
+
 ## Release signing and the release workflow (2026-12-15)
 
 Releases are signed with the club's release key and built by GitHub, never on someone's PC. The key
