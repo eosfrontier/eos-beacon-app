@@ -54,6 +54,7 @@ Needs JDK 17 or later (Android Studio's own works) and the Android SDK.
 ```
 
 The APK ends up in `app/build/outputs/apk/debug/`. GitHub builds and tests every push and pull request
-the same way (`.github/workflows/build.yml`).
+the same way (`.github/workflows/build.yml`). Releases are built and signed by GitHub from a version
+tag (`.github/workflows/release.yml`); the steps are in NOTES.md, "Releasing".
 
 [NOTES.md](NOTES.md) holds the design decisions, gotchas and phone test lists, version by version.
