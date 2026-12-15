@@ -5,7 +5,42 @@ _To understand this, start with `README.md`, then read `AlertDispatcher.kt`, `Be
 For the lock screen (Phase 4) read `Standby.kt` and `BeaconWallpaper.kt` next; for the speaker
 button, `SoundMode.kt`; for the "new version" banner, `UpdateCheck.kt`; for the alert screen,
 `AlertActivity.kt` and `AlertScreenCheck.kt`; for "Beacon changed", `BeaconCheck.kt` and eos-beacon's
-`test/companion-app.test.js`; for releases, "Releasing" below and `.github/workflows/release.yml`._
+`test/companion-app.test.js`; for releases, "Releasing" below and `.github/workflows/release.yml`; for dependency updates,
+"Dependabot" below._
+
+## Dependabot (2026-12-15)
+
+`.github/dependabot.yml` has Dependabot open pull requests for newer versions:
+
+- **Gradle**, weekly on Mondays: the libraries and plugins in `gradle/libs.versions.toml` and the
+  Gradle wrapper. AndroidX and Compose come as one pull request; the Android Gradle plugin and Kotlin's
+  Compose plugin as another; OkHttp, JUnit and org.json each get their own. At most 5 open at once.
+- **GitHub Actions**, monthly, all in one pull request: the actions in both workflows.
+- A new version waits 7 days before it's offered (`cooldown`), so a broken or hijacked release has
+  time to be pulled first.
+
+Handling them:
+
+- Each one runs the Build check (build, lint, unit tests). Dependabot's pull requests get no secrets;
+  the Build check needs none, and the release workflow only runs on tags.
+- Actions and test-only updates (JUnit, org.json): merge when Build passes.
+- Anything that ends up in the app (AndroidX, Compose, OkHttp, the Android Gradle plugin, Kotlin):
+  merge when Build passes. It reaches players with the next release, whose draft gets the usual phone
+  check (alerts, sound, lock screen, Play Protect).
+- An Android Gradle plugin update may need a newer Gradle or compileSdk; Build shows it, and that
+  follow-up is done by hand.
+- `targetSdk` isn't a dependency: it stays at 36 on purpose (see `app/build.gradle.kts`).
+- Checked: the file passes SchemaStore's `dependabot-2.0` schema, which also rejects a misspelt key.
+  Whether Dependabot reads the version catalog as intended shows in its first pull requests.
+
+Dependabot **alerts** and **security updates** aren't in the file: they are repo settings (Settings →
+Advanced Security), turned on 2026-12-15. They work from GitHub's dependency graph, which on its own
+only saw the four GitHub Actions: it can't read `libs.versions.toml`. So
+`.github/workflows/dependency-graph.yml` (Gradle's `dependency-submission` action) resolves the build
+on every push to `main` and submits every library the app uses, transitive ones included. On a pull
+request that changes the build it only checks that the graph can be made, without write access, so
+Dependabot's own pull requests can run it too. Weekly version updates don't need any of this:
+Dependabot reads the catalog itself.
 
 ## Release signing and the release workflow (2026-12-15)
 

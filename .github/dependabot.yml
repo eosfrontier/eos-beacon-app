@@ -1,0 +1,36 @@
+# Dependabot opens pull requests that update the app's libraries, its Gradle plugins and wrapper, and
+# the GitHub Actions the workflows use. Each one runs the Build check. How to handle them: NOTES.md,
+# Dependabot. targetSdk isn't a dependency: it stays at 36 on purpose (app/build.gradle.kts).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # A new version waits a week before Dependabot offers it: time for a broken or malicious release
+    # to be noticed and pulled.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # AndroidX and Compose (the Compose BOM) move together.
+      androidx:
+        patterns:
+          - "androidx.*"
+      # The Android Gradle plugin and Kotlin's Compose compiler plugin.
+      build-plugins:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
