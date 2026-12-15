@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tells it apart from the real app on the phone. -->
+    <string name="app_name">Beacon scan test</string>
+</resources>

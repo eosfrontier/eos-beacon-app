@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wallpaper picker's preview: Beacon's background with the card, as BeaconWallpaper draws it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="200dp"
+    android:viewportWidth="120"
+    android:viewportHeight="240">
+    <path
+        android:fillColor="#012324"
+        android:pathData="M0,0h120v240h-120z" />
+    <path
+        android:fillColor="#053A47"
+        android:pathData="M12,72h96v70h-96z" />
+    <path
+        android:fillColor="#39DBCC"
+        android:pathData="M12,72h3v70h-3z" />
+    <path
+        android:fillColor="#39DBCC"
+        android:pathData="M22,80h30v5h-30z" />
+    <path
+        android:fillColor="#F2A83B"
+        android:pathData="M22,89h56v3h-56z" />
+    <path
+        android:fillColor="#4FE38B"
+        android:pathData="M22,100h60v12h-60z" />
+    <path
+        android:fillColor="#BFCFCF"
+        android:pathData="M22,116h44v4h-44z" />
+    <path
+        android:fillColor="#4FE38B"
+        android:pathData="M22,128h6v5h-6zM48,128h6v5h-6z" />
+</vector>

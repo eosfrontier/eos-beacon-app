@@ -1,0 +1,33 @@
+# Builds the app, runs lint and the unit tests on every push to main and every pull request.
+# The tests against a real Beacon skip themselves without -PbeaconTestUrl (NOTES.md, Build and test).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build, lint and test
+        run: ./gradlew assembleDebug lintDebug testDebugUnitTest
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore

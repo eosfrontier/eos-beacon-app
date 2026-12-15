@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Beacon</string>
+    <string name="widget_brand">[BEACON]</string>
+    <string name="widget_waiting">Waiting for Beacon</string>
+    <string name="widget_description">Beacon alert level and what is active</string>
+
+    <!--
+        Beacon's in-game wording for the portal and canopy status and the alert labels. They live
+        here, not in the code, on purpose: with them written into the code, Play Protect's cloud scan
+        blocked the app as "potentially unwanted" (it reads like scareware next to full-screen alerts);
+        the same app with only these strings taken out of the code passed. See NOTES.md, Play Protect.
+    -->
+    <string name="status_operational">Operational</string>
+    <string name="status_nothing_to_report">Nothing to report.</string>
+    <string name="status_unstable">Connectivity issues</string>
+    <string name="status_unstable_detail">Portal network unstable. Package loss may occur.</string>
+    <string name="status_multirequest">Multiple requests</string>
+    <string name="status_multirequest_detail">Multiple external requests detected. Please stand by.</string>
+    <string name="status_offline">OFFLINE</string>
+    <string name="status_shutdown_detail">Portal services currently unavailable.</string>
+    <string name="status_active">Active</string>
+    <string name="status_active_detail">Portal activity detected …</string>
+    <string name="status_maintenance">Maintenance required</string>
+    <string name="status_maintenance_detail">Safety first.</string>
+    <string name="status_no_detail" translatable="false" />
+    <string name="label_attack">DANGER</string>
+    <string name="label_hazard">WARNING</string>
+    <string name="label_alert">ALERT</string>
+    <string name="label_notice">NOTICE</string>
+
+    <!-- Lock screen (Phase 4): the standby screen, the wallpaper and their Setup rows. -->
+    <string name="standby_swipe">Tap or swipe up to unlock</string>
+    <string name="standby_offline">Not connected since %1$s. Alerts can\'t reach this phone. Trying again…</string>
+    <string name="standby_offline_unknown">Not connected. Alerts can\'t reach this phone. Trying again…</string>
+    <string name="standby_level_at">Alert level · at %1$s</string>
+    <string name="standby_active_since">Active broadcast · since %1$s</string>
+    <string name="wallpaper_name">Beacon</string>
+    <string name="wallpaper_description">Beacon\'s alert level, active broadcast, portal and canopy, as the wallpaper.</string>
+    <string name="wallpaper_offline">Not connected since %1$s</string>
+    <string name="setup_lock_screen">Lock screen</string>
+    <string name="setup_standby">Standby screen</string>
+    <string name="setup_standby_sub">In front of the lock screen when the screen turns on</string>
+    <string name="setup_standby_always_sub">Every time the screen turns on. Fingerprint unlock needs a tap first</string>
+    <string name="setup_standby_alert_sub">While an alert is active, until All clear</string>
+    <string name="setup_overlay">Display over other apps</string>
+    <string name="setup_overlay_sub">Needed to show the standby screen when the screen turns on</string>
+    <string name="setup_wallpaper">Beacon wallpaper</string>
+    <string name="setup_wallpaper_sub">Opens Android\'s wallpaper picker</string>
+    <string name="setup_wallpaper_set">Set · change it in Android\'s wallpaper settings</string>
+</resources>

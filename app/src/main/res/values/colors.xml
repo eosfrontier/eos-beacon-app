@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Beacon's default colour scheme (eos-beacon/public/_includes/css/colors-default.scss). -->
+<resources>
+    <color name="beacon_background">#FF012324</color>
+    <color name="beacon_title">#FF39DBCC</color>
+    <color name="beacon_text">#FFFFFFFF</color>
+    <color name="beacon_muted">#FFBFCFCF</color>
+    <color name="beacon_green">#FF4FE38B</color>
+</resources>
