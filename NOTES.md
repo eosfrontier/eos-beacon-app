@@ -34,7 +34,13 @@ Handling them:
   Whether Dependabot reads the version catalog as intended shows in its first pull requests.
 
 Dependabot **alerts** and **security updates** aren't in the file: they are repo settings (Settings →
-Advanced Security), and alerts need the dependency graph. All three were off on 2026-12-15.
+Advanced Security), turned on 2026-12-15. They work from GitHub's dependency graph, which on its own
+only saw the four GitHub Actions: it can't read `libs.versions.toml`. So
+`.github/workflows/dependency-graph.yml` (Gradle's `dependency-submission` action) resolves the build
+on every push to `main` and submits every library the app uses, transitive ones included. On a pull
+request that changes the build it only checks that the graph can be made, without write access, so
+Dependabot's own pull requests can run it too. Weekly version updates don't need any of this:
+Dependabot reads the catalog itself.
 
 ## Release signing and the release workflow (2026-12-15)
 
