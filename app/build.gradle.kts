@@ -34,8 +34,29 @@ android {
         buildConfigField("String", "UPDATE_CHECK_URL", "\"https://api.github.com/repos/eosfrontier/eos-beacon-app/releases/latest\"")
     }
 
+    // Release signing comes from the environment, so the key never sits in the repo: GitHub's release
+    // workflow sets these from the repo secrets (NOTES.md, Releasing). Without them a release build
+    // comes out unsigned (app-release-unsigned.apk), which still shows that it builds.
+    val releaseKeystore = providers.environmentVariable("BEACON_KEYSTORE_FILE").orNull.orEmpty()
+    signingConfigs {
+        if (releaseKeystore.isNotEmpty()) {
+            create("release") {
+                val password = providers.environmentVariable("BEACON_KEYSTORE_PASSWORD").orNull
+                storeFile = file(releaseKeystore)
+                storePassword = password
+                keyAlias = providers.environmentVariable("BEACON_KEY_ALIAS").orNull ?: "beacon"
+                // A PKCS12 key store has one password for the store and the key.
+                keyPassword = providers.environmentVariable("BEACON_KEY_PASSWORD").orNull ?: password
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseKeystore.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+
             // R8 shrinks the code to a quarter; the minified build also passed Play Protect's cloud
             // scan when the debug build didn't (see NOTES.md, Play Protect).
             isMinifyEnabled = true

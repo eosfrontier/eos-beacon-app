@@ -5,7 +5,73 @@ _To understand this, start with `README.md`, then read `AlertDispatcher.kt`, `Be
 For the lock screen (Phase 4) read `Standby.kt` and `BeaconWallpaper.kt` next; for the speaker
 button, `SoundMode.kt`; for the "new version" banner, `UpdateCheck.kt`; for the alert screen,
 `AlertActivity.kt` and `AlertScreenCheck.kt`; for "Beacon changed", `BeaconCheck.kt` and eos-beacon's
-`test/companion-app.test.js`._
+`test/companion-app.test.js`; for releases, "Releasing" below and `.github/workflows/release.yml`._
+
+## Release signing and the release workflow (2026-12-15)
+
+Releases are signed with the club's release key and built by GitHub, never on someone's PC. The key
+lives only in 1Password and in the repo's secrets; `app/build.gradle.kts` reads it from environment
+variables (`BEACON_KEYSTORE_FILE`, `BEACON_KEYSTORE_PASSWORD`, optional `BEACON_KEY_ALIAS`, default
+`beacon`, and `BEACON_KEY_PASSWORD`, default the store password). Without them a release build comes
+out unsigned, so the normal build and CI don't need the key.
+
+### Releasing
+
+Once, by the maintainer (Claude never makes or sees the key):
+
+1. Make the key (PKCS12, RSA 4096, about 27 years; the name is the club's, it's readable in every APK):
+   `keytool -genkeypair -v -keystore "$HOME\beacon-signing\beacon-release.jks" -storetype PKCS12
+   -alias beacon -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Beacon app, O=Eos Frontier, C=NL"`
+   (keytool is in Android Studio's `jbr\bin`). Keep the folder outside every repo.
+2. Put the `.jks` file and its password in 1Password. Lost key: no update ever installs over the app
+   again. Leaked key: anyone can make an "update" that does.
+3. Repo secrets `BEACON_KEYSTORE_BASE64` (the file in base64) and `BEACON_KEYSTORE_PASSWORD`; repo
+   variable `BEACON_CERT_SHA256` (keytool `-list -v`'s `SHA256:` line), so no other key can sign a
+   release. Optionally move the secrets into the `release` environment and add a required reviewer:
+   then every release run waits for an approval.
+
+Each release:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, merge to `main`.
+2. Tag that commit and push the tag: `git tag v0.2.8` then `git push origin v0.2.8`. The tag must be
+   `v` + `versionName` (the workflow checks); a tag with a `-` (`v0.3.0-beta1`) makes a pre-release,
+   which the app's "new version" bar ignores.
+3. `.github/workflows/release.yml` builds and tests it without any cache, signs it, checks the
+   certificate, and makes a **draft** release with `beacon-0.2.8.apk`, its SHA-256 and the
+   certificate's, plus notes generated from the commits. About 5 minutes.
+4. Install the draft's APK on a phone and check it (Setup all ✔, a test alert, connected). Then press
+   Publish on GitHub. Phones show the "new version" bar within 12 hours.
+
+### Status
+
+- Branch `release-signing`, in a pull request (2026-12-15); not merged yet.
+- Tested locally with Android's own debug key (no new key made): without the variables
+  `assembleRelease` gives `app-release-unsigned.apk` (1.6 MB); with them a signed `app-release.apk`
+  (0.2.7, versionCode 12) whose certificate is the debug key's, as `apksigner` and keytool agree.
+- The workflow's own shell steps ran locally with GitHub's environment simulated and a stub for `gh`:
+  a normal run makes the draft with the right notes; a wrong tag, a missing secret and a wrong
+  certificate each stop it with a clear error; the key file is removed every time.
+- Not tested: the run on GitHub itself (needs the secrets and a tag), the `release` environment, and
+  **the minified release build on a phone**. R8 has never run on this code on a device (only on
+  Play Protect test 8, an older version). The draft check in step 4 is that test.
+
+### Gotchas
+
+- AGP 9 only has unit tests for the debug build: `testReleaseUnitTest` doesn't exist, so the workflow
+  runs `testDebugUnitTest` (plain Kotlin, the same code).
+- `apksigner` prints `V2 Signer: certificate SHA-256 digest: …` for this app (minSdk 26, so no v1
+  signature), not `Signer #1 certificate …`; the workflow reads both.
+- keytool shows the fingerprint as `4A:74:…`, apksigner as `4a74…`; the check ignores colons and case.
+- Installs made before the first release are debug-signed: Android won't update them with a release.
+  Uninstall them once (the release notes say so).
+- Draft releases don't count as "latest" in GitHub's API, so the app ignores them until published.
+
+| File | What |
+|---|---|
+| `app/build.gradle.kts` | release `signingConfig` from the environment |
+| `.github/workflows/release.yml` (new) | tag → tested, signed, checked APK in a draft release |
+| `README.md` | where the release steps are |
+| `.gitignore` | `*.apk`, `*.aab` |
 
 ## 0.2.7: the repo (2026-12-15)
 
@@ -626,8 +692,7 @@ fix, appeals go to https://support.google.com/googleplay/android-developer/conta
 - An alert caught up after a reconnect gets the reconnect time as "Received".
 - A timed alert restored after an app restart gets no local expiry timer (the next catch-up or reset
   handles it).
-- No release signing yet: only the debug APK exists. GitHub Releases distribution needs a signing key
-  first.
+- Release signing is ready but unused: no release made yet (see "Releasing").
 - beacon-test ran eos-beacon `c8d507d` (All clear with `twobeep.ogg`) until Gemberkoekje/gembernodes#358
   moved it to #38's head `56a28a7` (live 2026-12-14 19:32): 41 broadcasts, 32 with a sound, Standby
   silent. The app ignores sounds on resets either way.
