@@ -33,27 +33,36 @@ Once, by the maintainer (Claude never makes or sees the key):
 Each release:
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, merge to `main`.
-2. Tag that commit and push the tag: `git tag v0.2.8` then `git push origin v0.2.8`. The tag must be
-   `v` + `versionName` (the workflow checks); a tag with a `-` (`v0.3.0-beta1`) makes a pre-release,
-   which the app's "new version" bar ignores.
+2. Tag that commit and push the tag: `git tag -a v0.2.8 -m "Beacon 0.2.8"` then
+   `git push origin v0.2.8`. The tag must be `v` + `versionName` (the workflow checks); a tag with a
+   `-` (`v0.3.0-beta1`) makes a pre-release, which the app's "new version" bar ignores. **Only ever
+   release by pushing a tag**, never with GitHub's "Draft a new release" button (see Gotchas).
 3. `.github/workflows/release.yml` builds and tests it without any cache, signs it, checks the
    certificate, and makes a **draft** release with `beacon-0.2.8.apk`, its SHA-256 and the
-   certificate's, plus notes generated from the commits. About 5 minutes.
-4. Install the draft's APK on a phone and check it (Setup all ✔, a test alert, connected). Then press
-   Publish on GitHub. Phones show the "new version" bar within 12 hours.
+   certificate's, plus notes generated from the commits. About 4 minutes.
+4. Install the draft's APK on a phone from My Files (so Play Protect scans it) and check it (Setup
+   all ✔, a test alert, connected). Then open the draft on the Releases page, Edit, keep "Set as the
+   latest release" ticked, and Publish. Phones show the "new version" bar within 12 hours.
 
 ### Status
 
-- Branch `release-signing`, in a pull request (2026-12-15); not merged yet.
+- **First release: 0.2.7, published 2026-12-15 21:13**
+  (https://github.com/eosfrontier/eos-beacon-app/releases/tag/v0.2.7). Merged as #1 (`df26af0`);
+  tag `v0.2.7` on that commit. The release run passed every step in about 4 minutes and signed with
+  the club's key: `CN=Beacon app, O=Eos Frontier, C=NL`, SHA-256
+  `F5:53:E4:93:93:81:8A:87:DD:56:5A:28:FB:55:B6:DA:B8:4E:CB:F9:FA:17:B3:29:F0:0C:B7:F5:C0:6A:23:75`
+  (also in the README and the repo variable `BEACON_CERT_SHA256`).
+- **On the phone (S24 FE) 2026-12-15 21:10**: the debug 0.2.6 uninstalled, the draft's APK installed
+  from My Files. Play Protect allowed it (verdict 0 at every check), logcat showed no crash or ANR,
+  and everything worked (Setup, test alert, broadcasts). So the R8 build runs fine on a device.
+- GitHub made the `release` environment at the first run, without protection rules; the secrets are
+  repo secrets.
 - Tested locally with Android's own debug key (no new key made): without the variables
   `assembleRelease` gives `app-release-unsigned.apk` (1.6 MB); with them a signed `app-release.apk`
   (0.2.7, versionCode 12) whose certificate is the debug key's, as `apksigner` and keytool agree.
 - The workflow's own shell steps ran locally with GitHub's environment simulated and a stub for `gh`:
   a normal run makes the draft with the right notes; a wrong tag, a missing secret and a wrong
   certificate each stop it with a clear error; the key file is removed every time.
-- Not tested: the run on GitHub itself (needs the secrets and a tag), the `release` environment, and
-  **the minified release build on a phone**. R8 has never run on this code on a device (only on
-  Play Protect test 8, an older version). The draft check in step 4 is that test.
 
 ### Gotchas
 
@@ -65,6 +74,16 @@ Each release:
 - Installs made before the first release are debug-signed: Android won't update them with a release.
   Uninstall them once (the release notes say so).
 - Draft releases don't count as "latest" in GitHub's API, so the app ignores them until published.
+- **A draft is easy to miss**: only maintainers see it, at the top of the Releases page; the repo's
+  front page still says "No releases published", and its address is `…/releases/tag/untagged-…`
+  until it's published.
+- **Never make a release by hand.** The first time, a release made with GitHub's button before the
+  workflow was merged created tag `v0.2.7` on the wrong commit (`df8ff33`, no workflow) and a
+  published, empty release. A release with that tag then blocks the workflow's draft. Fix: delete
+  that release and its tag (`gh release delete v0.2.7 --cleanup-tag`), then tag the right commit
+  and push the tag again.
+- A release build isn't debuggable: `run-as` can't read its log. Use Setup's "Share the log", or
+  `adb logcat` (Play Protect's verdict is in the `Finsky … VerifyApps` lines).
 
 | File | What |
 |---|---|
@@ -692,7 +711,7 @@ fix, appeals go to https://support.google.com/googleplay/android-developer/conta
 - An alert caught up after a reconnect gets the reconnect time as "Received".
 - A timed alert restored after an app restart gets no local expiry timer (the next catch-up or reset
   handles it).
-- Release signing is ready but unused: no release made yet (see "Releasing").
+- Releases are signed and built by GitHub from a version tag (see "Releasing"); the first was 0.2.7.
 - beacon-test ran eos-beacon `c8d507d` (All clear with `twobeep.ogg`) until Gemberkoekje/gembernodes#358
   moved it to #38's head `56a28a7` (live 2026-12-14 19:32): 41 broadcasts, 32 with a sound, Standby
   silent. The app ignores sounds on resets either way.
