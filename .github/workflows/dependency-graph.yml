@@ -1,5 +1,7 @@
 # Tells GitHub's dependency graph which libraries the app really uses (GitHub can't read the version
 # catalog by itself), so Dependabot alerts and security updates cover them, transitive ones included.
+# Only what goes into the app and its tests counts: the Android Gradle plugin's own libraries run on the
+# build machine, never on a phone, and only an update of that plugin changes them (NOTES.md, Dependabot).
 # On main it submits the graph; on a pull request that changes the build it only checks that the
 # graph can be made (no write access needed, so Dependabot's own pull requests can run it too).
 name: Dependency graph
@@ -29,3 +31,5 @@ jobs:
       - uses: gradle/actions/dependency-submission@v6
         with:
           dependency-graph: ${{ github.event_name == 'pull_request' && 'generate-and-upload' || 'generate-and-submit' }}
+          # debugRuntimeClasspath, releaseRuntimeClasspath, debugUnitTestRuntimeClasspath and so on.
+          dependency-graph-include-configurations: '.*RuntimeClasspath'
